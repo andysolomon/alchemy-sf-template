@@ -1,0 +1,26 @@
+node_modules
+dist
+.alchemy
+**/.alchemy
+*.tsbuildinfo
+
+# Local env files. .env.example is the only one that belongs in git.
+.env
+.env.*
+!.env.example
+
+# Salesforce CLI project auth, if it is ever created inside the repo.
+.sf/
+.sfdx/
+
+# Private keys and certificates. JWT login in CI writes the private key
+# under the runner temp dir. A public cert for ExternalClientApp JWT bearer
+# stays out of git too. See certs/README.md.
+*.pem
+*.key
+*.p12
+*.pfx
+certs/*
+!certs/README.md
+
+.DS_Store

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Defined in source. Alchemy assigns the name Example_Access and does not deploy this file. Do not also create this permission set from the Alchemy program.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Example Access</label>
+</PermissionSet>

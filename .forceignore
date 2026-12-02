@@ -1,0 +1,21 @@
+# Happy soup: org-shaped metadata. Keep it out of this project and out of Alchemy.
+# https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_exclude_source.htm
+# https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_types_list.htm
+
+# Profiles. Use the permission set under force-app instead.
+**/profiles/**
+
+# Org Settings retrieved as one blob.
+**/settings/**
+**/*.settings-meta.xml
+
+# FlowDefinition is the active-version pointer. A Flow can still live in source.
+**/*.flowDefinition-meta.xml
+
+# Experience Cloud binary.
+**/siteDotComSites/**
+
+# Foldered metadata. A wildcard retrieve dumps every folder in the org.
+**/reports/**
+**/dashboards/**
+**/email/**
