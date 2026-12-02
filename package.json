@@ -1,0 +1,31 @@
+{
+  "name": "alchemy-sf-template",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Alchemy v2 stack for a set of Salesforce orgs. Copy the template and fill in your own aliases.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "init:app": "node scripts/init-app.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test infra/*.test.ts",
+    "plan": "./scripts/with-infisical.sh alchemy plan --config infra/alchemy.run.ts --stage dev --no-input",
+    "deploy": "./scripts/with-infisical.sh alchemy deploy --config infra/alchemy.run.ts --stage dev --yes --no-input",
+    "destroy": "node scripts/destroy.ts && ./scripts/with-infisical.sh alchemy destroy --config infra/alchemy.run.ts --stage dev --yes --no-input"
+  },
+  "dependencies": {
+    "@effect/platform-node": "4.1.4",
+    "alchemy": "2.0.0-beta.87",
+    "alchemy-salesforce": "git+https://github.com/andysolomon/alchemy-salesforce.git#cfc1d3e7af376524c9fd2777759b60bdb1e19471",
+    "effect": "4.1.4"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3"
+  },
+  "allowScripts": {
+    "github:andysolomon/alchemy-salesforce#cfc1d3e7af376524c9fd2777759b60bdb1e19471": true
+  }
+}

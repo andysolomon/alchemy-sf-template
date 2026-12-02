@@ -1,0 +1,79 @@
+# Plan on pull request. Sketch only: the job is skipped until the repository
+# variable ALCHEMY_SF_PLAN_ENABLED is the string true.
+#
+# Modeled on alchemy-salesforce examples/github-actions/plan.yml.
+# Copy the idea, then fill GitHub environments yourself. This file has no
+# org ids, usernames, consumer keys, or private keys.
+#
+# Remote state is required. infra/state.ts ships as local state. This job
+# exits before plan if stateMode is still local, because a clean runner
+# would treat every resource as new. Point stackState() at a remote store
+# (the provider examples use Cloudflare.state()) and set stateMode to remote.
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID below are placeholders for
+# that store. Drop them if you use a different one. Do not commit the values.
+#
+# Plan does not pass --yes and does not deploy.
+# The sf aliases in this file are the placeholders from infra/app.config.ts:
+# "placeholder-hub" and "placeholder-spoke". init:app rewrites those quoted names.
+name: Salesforce plan
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    if: vars.ALCHEMY_SF_PLAN_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm install --global @salesforce/cli
+      - name: Require remote state
+        run: |
+          if ! grep -q "export const stateMode: StateMode = 'remote'" infra/state.ts; then
+            echo "infra/state.ts is still local. Switch stackState() to a remote store and set stateMode to 'remote'."
+            exit 1
+          fi
+      - name: Authorize the hub alias (JWT)
+        env:
+          SF_JWT_KEY: ${{ secrets.HUB_SF_JWT_KEY }}
+          SF_CLIENT_ID: ${{ vars.HUB_SF_CLIENT_ID }}
+          SF_USERNAME: ${{ vars.HUB_SF_USERNAME }}
+          SF_LOGIN_URL: ${{ vars.HUB_SF_LOGIN_URL }}
+        run: |
+          printf '%s' "$SF_JWT_KEY" > "$RUNNER_TEMP/server.key"
+          sf org login jwt --username "$SF_USERNAME" --client-id "$SF_CLIENT_ID" \
+            --jwt-key-file "$RUNNER_TEMP/server.key" \
+            --instance-url "${SF_LOGIN_URL:-https://login.salesforce.com}" \
+            --alias "placeholder-hub"
+      - name: Authorize the spoke alias (JWT)
+        env:
+          SF_JWT_KEY: ${{ secrets.SPOKE_SF_JWT_KEY }}
+          SF_CLIENT_ID: ${{ vars.SPOKE_SF_CLIENT_ID }}
+          SF_USERNAME: ${{ vars.SPOKE_SF_USERNAME }}
+          SF_LOGIN_URL: ${{ vars.SPOKE_SF_LOGIN_URL }}
+        run: |
+          printf '%s' "$SF_JWT_KEY" > "$RUNNER_TEMP/server.key"
+          sf org login jwt --username "$SF_USERNAME" --client-id "$SF_CLIENT_ID" \
+            --jwt-key-file "$RUNNER_TEMP/server.key" \
+            --instance-url "${SF_LOGIN_URL:-https://login.salesforce.com}" \
+            --alias "placeholder-spoke"
+      - name: Plan
+        run: |
+          npm run plan | tee plan.txt
+          {
+            echo "### Salesforce plan"
+            echo '```'
+            cat plan.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
